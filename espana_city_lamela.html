@@ -52,6 +52,17 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border-radius:6px;backgr
 #toast small{display:block;font-family:Barlow;font-weight:700;font-size:18px;color:var(--gold)}
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,rgba(255,122,26,.9),rgba(196,46,84,.75) 45%,rgba(13,18,32,.92));z-index:5;transition:opacity .5s}
 #start.off{opacity:0;pointer-events:none}
+#start{overflow-y:auto;place-items:safe center}
+@media(max-height:560px){
+ #start{padding:12px max(16px,env(safe-area-inset-left))}
+ .card{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+ .card h1{font-size:clamp(36px,9vh,60px)}
+ .card p{font-size:14px;margin-top:6px}
+ .keys{display:none}
+ #galmap{max-width:240px}
+ .heroes{margin-top:10px}
+ .hb{min-height:48px;font-size:22px}
+}
 .card{width:min(760px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
 .card h1{margin:0;font-size:clamp(52px,10vw,104px);line-height:.92;font-weight:400;text-shadow:0 6px 0 rgba(0,0,0,.25)}
 .card h1 span{display:block;color:var(--gold)}
@@ -77,14 +88,11 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border-radius:6px;backgr
 @media(orientation:portrait){.touch #rot.on{display:block}}
 #load{margin-top:10px;font-size:14px;opacity:.85}
 .note{font-size:13px;opacity:.75;margin-top:14px}
-#touch{display:none;position:fixed;inset:0;pointer-events:none}
-.touch #touch{display:block}
+#touch{display:none!important}
 #joy{position:absolute;left:24px;bottom:110px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
 .tb{position:absolute;right:24px;width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.82);color:#0d1220;font:700 15px Barlow,sans-serif;pointer-events:auto}
 #bE{bottom:200px}#bB{bottom:110px;right:110px}
-.touch #br{bottom:auto;top:200px}
-.touch #prompt{bottom:44%}
 @media(max-width:600px){
  .card{grid-template-columns:minmax(0,1fr);gap:14px}
  .keys{display:none}
@@ -93,7 +101,6 @@ kbd{display:inline-block;min-width:26px;padding:2px 7px;border-radius:6px;backgr
  #money{font-size:30px}
  #spd{font-size:40px}
  #bl{max-width:calc(100vw - 190px)}
- .touch #bl{left:auto;right:14px;bottom:auto;top:250px;max-width:200px}
 }
 @media(prefers-reduced-motion:reduce){#toast,#hud,#start{transition:none}}
 </style>
@@ -807,7 +814,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  const kmh=car?Math.round(Math.abs(car.speed)*3.6):0;$('spd').firstChild.textContent=kmh;
  const hh=Math.floor(clockH),mm=Math.floor((clockH%1)*60);$('clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
  $('dist').textContent=Math.round(md)+' m';$('arrow').style.transform='rotate('+(-(Math.atan2(mission.pos.x-P.x,mission.pos.z-P.z)-camYaw))+'rad)';
- const pr=$('prompt');if(!car&&nearestCar()){pr.innerHTML=pad.on?'<kbd>'+LB().y+'</kbd> subir al coche':isTouch?'Toca <b>Coche</b> para subir':'<kbd>E</kbd> subir al coche';pr.classList.add('on')}else if(car&&Math.abs(car.speed)<2){pr.innerHTML=pad.on?'<kbd>'+LB().y+'</kbd> bajar del coche':isTouch?'Toca <b>Coche</b> para bajar':'<kbd>E</kbd> bajar del coche';pr.classList.add('on')}else pr.classList.remove('on');
+ const pr=$('prompt');if(!car&&nearestCar()){pr.innerHTML=(pad.on||isTouch)?'<kbd>'+LB().y+'</kbd> subir al coche':'<kbd>E</kbd> subir al coche';pr.classList.add('on')}else if(car&&Math.abs(car.speed)<2){pr.innerHTML=(pad.on||isTouch)?'<kbd>'+LB().y+'</kbd> bajar del coche':'<kbd>E</kbd> bajar del coche';pr.classList.add('on')}else pr.classList.remove('on');
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
  if((simT*20|0)%2===0)drawMini(P,camYaw);
  draw()}
@@ -827,7 +834,7 @@ frame();
  $('galmap').innerHTML='<rect x="0" y="0" width="270" height="220" rx="16" fill="rgba(13,18,32,.55)"/><path d="'+d+'" fill="#4f7a3a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'+cities.map(([n,lo,la])=>'<circle cx="'+X(lo)+'" cy="'+Y(la)+'" r="2.5" fill="#fff"/><text x="'+(X(lo)+5)+'" y="'+(Y(la)+4)+'" fill="#fff" font-size="10" font-family="Barlow,sans-serif">'+n+'</text>').join('')+
   '<circle cx="'+X(-8.25)+'" cy="'+Y(42.68)+'" r="7" fill="#ffd23f" stroke="#0d1220" stroke-width="2.5"/><text x="'+(X(-8.25)+10)+'" y="'+(Y(42.68)-8)+'" fill="#ffd23f" font-size="15" font-weight="700" font-family="Anton,Impact,sans-serif">LAMELA</text><text x="12" y="208" fill="#fff" font-size="11" opacity=".75" font-family="Barlow,sans-serif">Galicia · España (mapa aproximado)</text>'}
 for(const id of['play','play2']){const b=$(id);b.disabled=false;b.addEventListener('click',()=>begin(+b.dataset.h))}
-$('load').textContent=isTouch?'Juega en horizontal. Para tenerlo en la pantalla de inicio: menú Compartir → «Añadir a pantalla de inicio».':'Ratón: haz clic en la ciudad para mirar. Mando PlayStation: pulsa ✕ (Dani) o □ (Carmen).';
+$('load').textContent=isTouch?'Conecta tu mando PlayStation al móvil por Bluetooth y pulsa ✕ (Dani) o □ (Carmen). Juega en horizontal.':'Ratón: haz clic en la ciudad para mirar. Mando PlayStation: pulsa ✕ (Dani) o □ (Carmen).';
 function begin(h){if(started)return;player=heroes[h];camYaw=Math.PI;whoHud();started=true;$('start').classList.add('off');$('hud').classList.add('on');initAudio();toast('BENVIDOS A LAMELA','Galicia · juegas con '+player.name);if(isTouch){$('rot').classList.add('on');try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const r=f.call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
  const P=player.g.position;camPos.set(P.x,P.y+3,P.z+6);
  if(!isTouch&&!pad.on&&cv.requestPointerLock){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
